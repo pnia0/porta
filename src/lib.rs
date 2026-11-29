@@ -40,11 +40,14 @@ fn expand_alias(command: &str, aliases: &Aliases) -> String {
     command.to_string()
 }
 
-pub fn launch(command: &str, aliases: &Aliases) -> std::io::Result<()> {
+pub fn launch(command: &str, args: &Vec<String>, aliases: &Aliases) -> std::io::Result<()> {
     let expanded_command = expand_alias(command, aliases);
+    let joined_args = args.join(" ");
+    let executable_comand = format!("{} {}", expanded_command, joined_args);
+
     Command::new("sh")
         .arg("-c")
-        .arg(expanded_command)
+        .arg(executable_comand)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
