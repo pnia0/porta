@@ -11,25 +11,50 @@
       in
       {
         devShells.default = pkgs.mkShell {
-          nativeBuildInputs = [ pkgs.pkg-config ];
+          nativeBuildInputs = with pkgs; [
+            pkg-config
+            clang
+            cmake
+          ];
+
           buildInputs = with pkgs; [
             cargo
             rustc
             rust-analyzer
             clippy
 
-            libxkbcommon
-            libGL
-            vulkan-loader
             wayland
+            libxkbcommon
+            vulkan-loader
+            mesa
+            fontconfig
+            alsa-lib
+            libxcb
+            libx11
+            libxcursor
+            libxi
+            libxrandr
+            openssl
+            zstd
           ];
+
           shellHook = ''
             export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [
               pkgs.wayland
               pkgs.libxkbcommon
-              pkgs.libGL
               pkgs.vulkan-loader
-            ]}"
+              pkgs.mesa
+              pkgs.fontconfig
+              pkgs.alsa-lib
+              pkgs.libxcb
+              pkgs.libx11
+              pkgs.libxcursor
+              pkgs.libxi
+              pkgs.libxrandr
+              pkgs.openssl
+              pkgs.zstd
+            ]}";
+            LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
           '';
           PORTA_CONFIG = "${./fixtures/config.toml}";
         };

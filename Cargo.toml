@@ -3,9 +3,16 @@ name = "porta"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name = "porta"
+path = "src/bin/cli.rs"
+
+[[bin]]
+name = "gporta"
+path = "src/bin/gui.rs"
+
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
 dirs = "6.0.0"
-iced = "0.14.0"
-iced_layershell = { version = "0.19.1", features = ["debug"] }
-iced_runtime = "0.14.0"
+gpui-kit = "0.9.0"
 toml = "1.1.4"
