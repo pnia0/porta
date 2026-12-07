@@ -8,6 +8,16 @@
   libGL,
   vulkan-loader,
   wayland,
+  mesa,
+  fontconfig,
+  alsa-lib,
+  libxcb,
+  libx11,
+  libxcursor,
+  libxi,
+  libxrandr,
+  openssl,
+  zstd
 }:
 let
   runtimeLibs = [
@@ -15,6 +25,16 @@ let
     libGL
     vulkan-loader
     wayland
+    mesa
+    fontconfig
+    alsa-lib
+    libxcb
+    libx11
+    libxcursor
+    libxi
+    libxrandr
+    openssl
+    zstd
   ];
 in
   rustPlatform.buildRustPackage {
@@ -32,7 +52,7 @@ in
     buildInputs = runtimeLibs;
 
     postInstall = ''
-      wrapProgram "$out/bin/porta" \
+      wrapProgram "$out/bin/gporta" \
         --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}"
     '';
 
