@@ -34,7 +34,6 @@ impl Porta {
                 cx.quit();
                 Aliases::new()
             });
-        println!("{:?}", aliases);
 
         Self {
             command,

@@ -19,7 +19,6 @@ impl Aliases {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Aliases::new()),
             Err(e) => return Err(e.to_string())
         };
-        println!("{content}");
 
         return Ok(Aliases {
             0: toml::from_str(&content)
@@ -45,7 +44,6 @@ pub fn launch(command: &str, args: &Vec<String>, aliases: &Aliases) -> std::io::
     let expanded_command = expand_alias(command, aliases);
     let joined_args = args.join(" ");
     let executable_comand = format!("{} {}", expanded_command, joined_args);
-    print!("{executable_comand}");
 
     Command::new("sh")
         .arg("-c")
