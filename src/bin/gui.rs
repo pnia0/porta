@@ -6,13 +6,28 @@ use gpui_kit::{prelude::*, *};
 use porta::Aliases;
 use std::path::PathBuf;
 use std::env;
+use std::fs;
+use serde::Deserialize;
 
 static CONFIG_PATH: &str = "porta/config.toml";
+
+#[derive(Debug, Clone, Deserialize)]
+struct Config {
+    aliases: porta::Aliases
+}
+
+impl Config {
+    fn new() -> Self {
+        Self {
+            aliases: Aliases::new()
+        }
+    }
+}
 
 struct Porta {
     command: Entity<InputState>,
     _subscriptions: Vec<Subscription>,
-    aliases: porta::Aliases
+    config: Config
 }
 
 impl Porta {
@@ -28,17 +43,17 @@ impl Porta {
             }
         });
 
-        let aliases = porta::Aliases::load_from_file(get_config_path())
+        let config = read_config_from_file(get_config_path())
             .unwrap_or_else(|e| {
                 eprintln!("failed to load aliases: {}", e.to_string());
                 cx.quit();
-                Aliases::new()
+                Config::new()
             });
 
         Self {
             command,
             _subscriptions: vec![subscription],
-            aliases,
+            config,
         }
     }
 
@@ -50,7 +65,7 @@ impl Porta {
             return;
         }
 
-        if let Err(e) = porta::launch(&command, &vec![], &self.aliases) {
+        if let Err(e) = porta::launch(&command, &vec![], &self.config.aliases) {
             eprintln!("failed to launch app: {}", e.to_string());
         }
 
@@ -109,6 +124,17 @@ fn main() {
                 .unwrap();
             cx.activate(true);
         });
+}
+
+fn read_config_from_file(path: PathBuf) -> Result<Config, String> {
+    let content: String = match fs::read_to_string(path) {
+        Ok(c) => c,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Config::new()),
+        Err(e) => return Err(e.to_string())
+    };
+
+    return Ok(toml::from_str(&content)
+        .map_err(|e| e.to_string())?)
 }
 
 fn get_config_path() -> PathBuf {
