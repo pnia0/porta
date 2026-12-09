@@ -1,9 +1,17 @@
 use std::path::PathBuf;
+use std::fs;
 use std::env;
 use clap::{Parser};
+use porta::Aliases;
+use serde::Deserialize;
 use std::process::{ExitCode, Termination};
 
 static CONFIG_PATH: &str = "porta/config.toml";
+
+#[derive(Debug, Clone, Deserialize)]
+struct Config {
+    aliases: porta::Aliases
+}
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -55,11 +63,23 @@ fn main() -> impl Termination {
 }
 
 fn run(args: &Args) -> Result<(), AppExit> {
-    let aliases = porta::Aliases::load_from_file(get_config_path())?;
+    let aliases = read_aliases_from_file(get_config_path())?;
 
     porta::launch(&args.command, &args.args, &aliases)?;
 
     return Ok(());
+}
+
+fn read_aliases_from_file(path: PathBuf) -> Result<Aliases, String> {
+    let content: String = match fs::read_to_string(path) {
+        Ok(c) => c,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Aliases::new()),
+        Err(e) => return Err(e.to_string())
+    };
+
+    let config: Config = toml::from_str(&content).map_err(|e| e.to_string())?;
+
+    return Ok(config.aliases)
 }
 
 fn get_config_path() -> PathBuf {
