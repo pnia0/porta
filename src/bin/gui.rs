@@ -1,8 +1,4 @@
-use gpui_kit::component::{
-    Theme,
-    input::{Input, InputEvent, InputState}
-};
-use gpui_kit::base::Theme as BaseTheme;
+use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::{prelude::*, *};
 use porta::Aliases;
 use std::path::PathBuf;
@@ -199,9 +195,6 @@ fn main() {
         .with_assets(gpui_kit::assets::Assets)
         .run(|cx: &mut App| {
             gpui_kit::init(cx);
-
-            Theme::global_mut(cx).background = hsla(0.0, 0.0, 0.0, 0.0);
-            BaseTheme::global_mut(cx).tokens.colors.background = hsla(0.0, 0.0, 0.0, 0.0);
 
             let bounds = Bounds::centered(None, size(px(420.), px(330.)), cx);
 
