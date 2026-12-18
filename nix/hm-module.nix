@@ -1,9 +1,8 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.programs.porta;
-  aliases = cfg.settings.aliases or { };
   tomlFormat = pkgs.formats.toml { };
-  configFile = tomlFormat.generate "config.toml" aliases;
+  configFile = tomlFormat.generate "config.toml" cfg.settings or { };
 in
 {
   options.programs.porta = {

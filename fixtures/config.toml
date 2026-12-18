@@ -1,1 +1,4 @@
+[aliases]
 chrome = "google-chrome"
+[theme]
+underline_color = "#ff0000ff"

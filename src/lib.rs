@@ -3,8 +3,9 @@ use std::path::PathBuf;
 use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::fs;
+use serde::Deserialize;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct Aliases(HashMap<String, String>);
 
 impl Aliases {
