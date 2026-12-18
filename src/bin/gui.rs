@@ -9,6 +9,7 @@ use serde::{Deserialize, Deserializer, de};
 static CONFIG_PATH: &str = "porta/config.toml";
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
 struct Config {
     aliases: porta::Aliases,
     theme: PortaTheme
@@ -23,12 +24,18 @@ impl Config {
     }
 }
 
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            aliases: Aliases::new(),
+            theme: PortaTheme::default()
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
 struct PortaTheme {
-    ///すべてrgbaで指定してもらおう
-    ///未対応のものがあるならちょっと考える
-    ///すべてrgb＋opacityの指定とか？
     #[serde(deserialize_with = "deserialize_hex_to_hsla")]
     background_color: Hsla,
     #[serde(deserialize_with = "deserialize_hex_to_hsla")]
@@ -170,7 +177,7 @@ impl Porta {
 impl Render for Porta {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         let command_input = Input::new(&self.command)
-            .bg(self.config.theme.background_color())
+            .bg(rgba(0x00000000))
             .text_color(self.config.theme.text_color())
             .rounded(Pixels::from(0.0))
             .focus_bordered(false)
